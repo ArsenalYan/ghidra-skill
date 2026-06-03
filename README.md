@@ -2,8 +2,6 @@
 
 基于 [PyGhidra](https://github.com/NationalSecurityAgency/ghidra) 和 [MCP 协议](https://modelcontextprotocol.io/) 构建的 Ghidra 无头二进制静态分析服务，专为 Claude Code 等 AI Agent 平台设计。
 
-本项目的功能架构参考了 [mrphrazer/ghidra-headless-mcp](https://github.com/mrphrazer/ghidra-headless-mcp)，在其基础上针对漏洞挖掘分析场景进行了针对性增强，并重写了 [PyGhidra_LLMtools.py](backend/PyGhidra_LLMtools.py) 中原有的 LangChain Agent 实现，迁移至标准的 MCP 工具协议。
-
 ## 设计目标
 
 - 将 Ghidra 分析能力以标准 MCP 工具的形式暴露给 AI Agent
@@ -96,12 +94,9 @@
 ├── requirements.txt        # Python 依赖
 ├── setup.sh                # 一键初始化脚本
 ├── CLAUDE.md               # 技能说明文档（中文）
-├── README.md               # 本文件
 ├── ghidra_11.4_PUBLIC/     # Ghidra 安装目录（或软链接）
 ├── jdk-21.0.7/             # JDK 安装目录（或软链接）
-├── hacknote                # 测试用二进制样本
-├── backend/                # 参考项目和需求文档
-└── .claude/                # Claude Code 项目配置
+└── README.md               # 本文件
 ```
 
 ## 环境要求
@@ -212,34 +207,6 @@ python server.py --transport tcp --host 127.0.0.1 --port 9876
 7. **追踪调用链** — 用 `get_callees` / `get_callers` / `get_callgraph` 分析函数调用关系
 8. **分析交叉引用** — 用 `get_xrefs_to` 查找关键地址的引用来源
 9. **搜索敏感字符串** — 用 `list_strings` 查找可能揭示功能的字符串
-
-## 与原实现（PyGhidra_LLMtools.py）的对比
-
-| 方面 | 原实现 | 新实现 |
-|------|--------|--------|
-| 集成方式 | LangChain Agent | MCP 标准协议 |
-| 工具数量 | 5 个 | 35 个 |
-| 认证方式 | 硬编码 API Key | 由 MCP 宿主层处理 |
-| 二进制路径 | 硬编码 | 每个工具作为参数传入 |
-| 分页支持 | 无 | `list_functions` 等支持 offset/limit |
-| 响应格式 | LangChain 格式 | 统一 JSON（`data` + `metadata.execution_time_ms` + 结构化错误） |
-| 项目生命周期 | 无 | create→import→ready→delete 状态流转 |
-| 多用户隔离 | 无 | 独立工作区、项目隔离、MinIO 前缀、文件访问控制 |
-| MinIO 存储 | 无 | 上传/下载/列表/删除/预签名 URL |
-| 可扩展性 | 需修改 Agent | 直接添加 `@mcp.tool()` |
-
-## 局限性
-
-- 当前为单文件分析模式，不支持多二进制协同分析
-- 不包含 Ghidra 调试器、版本跟踪、BSim 等功能
-- 不支持会话持久化（每次调用独立打开/关闭程序）
-- 暂未实现 HTTP/SSE 传输协议和 Docker 容器化部署
-
-## 安全说明
-
-- MCP 通信（stdio/TCP）默认为未加密传输
-- 本服务仅应在受信任的本地或容器化环境中运行
-- 请勿将本服务直接暴露给不可信的网络或用户
 
 ## 参考
 
