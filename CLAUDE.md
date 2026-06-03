@@ -207,11 +207,8 @@ python server.py --transport tcp --host 127.0.0.1 --port 9876
 ├── workspace.py             # 多用户工作区隔离
 ├── requirements.txt         # Python 依赖
 ├── setup.sh                 # 一键初始化脚本
-├── CLAUDE.md                # 本文件
 ├── README.md                # 项目文档（中文）
 ├── ghidra_11.4_PUBLIC/      # Ghidra 安装目录
 ├── jdk-21.0.7/              # JDK 安装目录
-├── hacknote                 # 测试用二进制样本
-├── backend/                 # 参考项目与需求文档
-└── .claude/                 # Claude Code 配置
+└── CLAUDE.md                # 本文件
 ```
